@@ -1,0 +1,665 @@
+{UTF-8}
+
+Equipos = INTEG ( Compra de equipos - Retiro de equipos , 10 )
+	~	equipo
+	~	Resonadores, tomógrafos, ecógrafos, RX (agregados).	|
+
+Equipos en camino = INTEG ( Pedido de equipos - Compra de equipos , 0.5 )
+	~	equipo
+	~	Línea de suministro: pedidos aún no instalados.	|
+
+Infraestructura edilicia = INTEG ( Construcción , 2000 )
+	~	m2
+	~	Superficie para salas de equipos.	|
+
+Obra en curso = INTEG ( Decisión de construir para ampliar - Construcción , 0 )
+	~	m2
+	~	Línea de suministro: m2 en obra.	|
+
+Laboratoristas = INTEG ( Contratación de laboratoristas - Egreso de laboratoristas , 40 )
+	~	técnico
+	~	Técnicos que operan los equipos.	|
+
+Personal comercial = INTEG ( Contratación comercial - Egreso comercial , 5 )
+	~	persona
+	~		|
+
+Médicos derivantes = INTEG ( Alta de derivantes - Baja de derivantes , 530 )
+	~	médico
+	~		|
+
+Obras sociales = INTEG ( Nuevos convenios - Bajas de convenios , 30 )
+	~	convenio
+	~	OBS: fuente de derivaciones.	|
+
+Pacientes potenciales = INTEG ( Derivaciones + Retorno de pacientes - Pacientes atendidos - Pacientes a otros centros , 3000 )
+	~	paciente
+	~	Pacientes que quieren hacerse un estudio con nosotros (esperando turno).	|
+
+Prácticas ofrecidas = INTEG ( Incorporación de prácticas , 8 )
+	~	práctica
+	~	PROVISORIO: cartera de tipos de estudio.	|
+
+Prestigio = INTEG ( Cambio de prestigio , 1 )
+	~	Dmnl
+	~	Percepción acumulada; 1 = normal.	|
+
+Caja = INTEG ( Ingresos - Egresos , 500000000 )
+	~	$
+	~		|
+
+Pedido de equipos = Retiro de equipos + MIN ( Déficit global , Espacio libre para equipos ) / Tiempo de decisión de compra
+	~	equipo/Month
+	~	Reposición + cierre del déficit, limitado por el espacio disponible.	|
+
+Compra de equipos = DELAY3 ( Pedido de equipos , Tiempo de entrega de equipos )
+	~	equipo/Month
+	~	Instalación de equipos.	|
+
+Retiro de equipos = Equipos / Vida útil de equipos
+	~	equipo/Month
+	~		|
+
+Decisión de construir para ampliar = MAX ( 0 , Equipos requeridos * m2 por equipo - Infraestructura edilicia - Obra en curso ) / Tiempo de decisión de obra
+	~	m2/Month
+	~		|
+
+Construcción = DELAY3 ( Decisión de construir para ampliar , Tiempo de obra )
+	~	m2/Month
+	~		|
+
+Contratación de laboratoristas = MAX ( 0 , Egreso de laboratoristas + ( Laboratoristas requeridos - Laboratoristas ) / Tiempo de contratación )
+	~	técnico/Month
+	~		|
+
+Egreso de laboratoristas = Laboratoristas / Permanencia media de laboratoristas
+	~	técnico/Month
+	~		|
+
+Contratación comercial = Egreso comercial + ( Personal comercial deseado - Personal comercial ) / Tiempo de contratación
+	~	persona/Month
+	~		|
+
+Egreso comercial = Personal comercial / Permanencia media comercial
+	~	persona/Month
+	~		|
+
+Alta de derivantes = Visitas a médicos * Efecto de la visita * Prestigio * ( Médicos del mercado - Médicos derivantes ) / Médicos del mercado
+	~	médico/Month
+	~		|
+
+Baja de derivantes = Médicos derivantes / Duración media de la relación
+	~	médico/Month
+	~		|
+
+Nuevos convenios = Convenios nuevos por mes
+	~	convenio/Month
+	~		|
+
+Bajas de convenios = Obras sociales / Duración media de convenio
+	~	convenio/Month
+	~		|
+
+Derivaciones = Multiplicador de demanda * Prestigio * ( Médicos derivantes * Derivaciones por médico + Obras sociales * Derivaciones por convenio )
+	~	paciente/Month
+	~		|
+
+Pacientes atendidos = MIN ( Capacidad de atención , Pacientes potenciales / Tiempo mínimo de turno )
+	~	paciente/Month
+	~		|
+
+Pacientes a otros centros = Pacientes potenciales * Fracción normal a otros centros * ( Demora de turno / Demora normal de turno ) / Prestigio
+	~	paciente/Month
+	~		|
+
+Retorno de pacientes = DELAY3 ( Pacientes atendidos * Fracción que vuelve , Tiempo hasta próximo estudio )
+	~	paciente/Month
+	~	Lazo del pizarrón: después del turno el paciente vuelve a ser potencial.	|
+
+Incorporación de prácticas = Prácticas nuevas por mes
+	~	práctica/Month
+	~		|
+
+Cambio de prestigio = ( Atractivo del centro - Prestigio ) / Tiempo de formación del prestigio
+	~	1/Month
+	~		|
+
+Ingresos = Pacientes atendidos * Precio promedio por estudio
+	~	$/Month
+	~		|
+
+Egresos = Salarios + Costos fijos + Compra de equipos * Precio por equipo + Construcción * Costo por m2
+	~	$/Month
+	~		|
+
+Tiempo de entrega de equipos = 6
+	~	Month
+	~		|
+
+Vida útil de equipos = 120
+	~	Month
+	~		|
+
+Tiempo de decisión de compra = 3
+	~	Month
+	~		|
+
+Estudios por equipo por mes = 600
+	~	paciente/(equipo*Month)
+	~		|
+
+Tiempo de obra = 18
+	~	Month
+	~		|
+
+Tiempo de decisión de obra = 6
+	~	Month
+	~		|
+
+m2 por equipo = 150
+	~	m2/equipo
+	~		|
+
+Espacio libre para equipos = MAX ( 0 , Infraestructura edilicia / m2 por equipo - Equipos - Equipos en camino )
+	~	equipo
+	~		|
+
+Laboratoristas requeridos = Equipos * Laboratoristas por equipo
+	~	técnico
+	~		|
+
+Laboratoristas por equipo = 4
+	~	técnico/equipo
+	~		|
+
+Tiempo de contratación = 3
+	~	Month
+	~		|
+
+Permanencia media de laboratoristas = 48
+	~	Month
+	~		|
+
+Estudios por laboratorista por mes = 160
+	~	paciente/(técnico*Month)
+	~		|
+
+Capacidad de atención = MIN ( Equipos * Estudios por equipo por mes , Laboratoristas * Estudios por laboratorista por mes )
+	~	paciente/Month
+	~	El recurso más escaso manda.	|
+
+Atención deseada = Pacientes potenciales / Demora normal de turno
+	~	paciente/Month
+	~		|
+
+Déficit global = MAX ( 0 , Equipos requeridos - Equipos - Equipos en camino )
+	~	equipo
+	~	Equipos que faltan para atender la demanda deseada.	|
+
+Equipos requeridos = Atención deseada / Estudios por equipo por mes
+	~	equipo
+	~		|
+
+Personal comercial deseado = 5
+	~	persona
+	~		|
+
+Permanencia media comercial = 36
+	~	Month
+	~		|
+
+Visitas a médicos = Personal comercial * Visitas por comercial por mes
+	~	visita/Month
+	~		|
+
+Visitas por comercial por mes = 80
+	~	visita/(persona*Month)
+	~		|
+
+Efecto de la visita = 0.05
+	~	médico/visita
+	~		|
+
+Médicos del mercado = 2000
+	~	médico
+	~		|
+
+Duración media de la relación = 36
+	~	Month
+	~		|
+
+Convenios nuevos por mes = 0.5
+	~	convenio/Month
+	~		|
+
+Duración media de convenio = 60
+	~	Month
+	~		|
+
+Derivaciones por médico = 6
+	~	paciente/(médico*Month)
+	~		|
+
+Derivaciones por convenio = 44
+	~	paciente/(convenio*Month)
+	~		|
+
+Fracción que vuelve = 0.3
+	~	Dmnl
+	~		|
+
+Tiempo hasta próximo estudio = 12
+	~	Month
+	~		|
+
+Tiempo mínimo de turno = 0.25
+	~	Month
+	~		|
+
+Fracción normal a otros centros = 0.1
+	~	1/Month
+	~		|
+
+Demora de turno = ZIDZ ( Pacientes potenciales , Pacientes atendidos )
+	~	Month
+	~		|
+
+Demora normal de turno = 0.5
+	~	Month
+	~		|
+
+Multiplicador de demanda = 1 + STEP ( Aumento de demanda , Mes del aumento )
+	~	Dmnl
+	~	Entrada de prueba: escalón de demanda (0 = sin shock).	|
+
+Aumento de demanda = 0
+	~	Dmnl
+	~		|
+
+Mes del aumento = 6
+	~	Month
+	~		|
+
+Prácticas nuevas por mes = 0
+	~	práctica/Month
+	~		|
+
+Prácticas de referencia = 8
+	~	práctica
+	~		|
+
+Atractivo del centro = MIN ( 1.5 , Demora normal de turno / MAX ( 0.01 , Demora de turno ) ) * ( Prácticas ofrecidas / Prácticas de referencia ) ^ 0.3
+	~	Dmnl
+	~		|
+
+Tiempo de formación del prestigio = 12
+	~	Month
+	~		|
+
+Salarios = Laboratoristas * Salario laboratorista + Personal comercial * Salario comercial
+	~	$/Month
+	~		|
+
+Precio promedio por estudio = 60000
+	~	$/paciente
+	~		|
+
+Salario laboratorista = 2500000
+	~	$/(técnico*Month)
+	~		|
+
+Salario comercial = 2000000
+	~	$/(persona*Month)
+	~		|
+
+Costos fijos = 150000000
+	~	$/Month
+	~		|
+
+Precio por equipo = 900000000
+	~	$/equipo
+	~		|
+
+Costo por m2 = 2000000
+	~	$/m2
+	~		|
+
+INITIAL TIME = 0
+	~	Month
+	~		|
+
+FINAL TIME = 60
+	~	Month
+	~		|
+
+TIME STEP = 0.125
+	~	Month
+	~		|
+
+SAVEPER = TIME STEP
+	~	Month
+	~		|
+
+\\\---/// Sketch information - do not modify anything except names
+V300  Do not put anything below this section - it will be ignored
+*Main Model
+$192-192-192,0,Arial|12||0-0-0|0-0-0|0-0-255|-1--1--1|255-255-255|96,96,100,0
+12,1,0,950,15,400,12,8,7,0,24,-1,0,0,0,0-0-0,0-0-0,|16|B|0-0-0
+DiagnoSim: modelo base v0 (pizarrón)
+12,2,0,140,20,90,12,8,7,0,24,-1,0,0,0,0-0-0,0-0-0,|14|B|0-0-0
+CAPACIDAD FÍSICA
+12,3,0,120,520,90,12,8,7,0,24,-1,0,0,0,0-0-0,0-0-0,|14|B|0-0-0
+DEMANDA
+12,4,0,1360,470,90,12,8,7,0,24,-1,0,0,0,0-0-0,0-0-0,|14|B|0-0-0
+PACIENTES
+12,5,0,460,1130,90,12,8,7,0,24,-1,0,0,0,0-0-0,0-0-0,|14|B|0-0-0
+PRESTIGIO
+12,6,0,1560,1130,90,12,8,7,0,24,-1,0,0,0,0-0-0,0-0-0,|14|B|0-0-0
+CAJA
+10,7,Obra en curso,170,180,60,24,3,3,0,0,0,0,0,0
+10,8,Infraestructura edilicia,420,180,104,24,3,3,0,0,0,0,0,0
+10,9,Equipos en camino,720,180,76,24,3,3,0,0,0,0,0,0
+10,10,Equipos,980,180,50,24,3,3,0,0,0,0,0,0
+10,11,Laboratoristas,1440,280,64,24,3,3,0,0,0,0,0,0
+10,12,Personal comercial,250,660,80,24,3,3,0,0,0,0,0,0
+10,13,Médicos derivantes,720,720,80,24,3,3,0,0,0,0,0,0
+10,14,Obras sociales,720,960,64,24,3,3,0,0,0,0,0,0
+10,15,Pacientes potenciales,1300,720,92,24,3,3,0,0,0,0,0,0
+10,16,Prácticas ofrecidas,300,1200,84,24,3,3,0,0,0,0,0,0
+10,17,Prestigio,1000,1200,50,24,3,3,0,0,0,0,0,0
+10,18,Caja,1500,1200,50,24,3,3,0,0,0,0,0,0
+12,19,48,20,180,10,8,0,3,0,0,-1,0,0,0
+11,20,0,80,180,6,8,34,3,0,0,1,0,0,0
+10,21,Decisión de construir para ampliar,80,210,50,12,40,3,0,0,-1,0,0,0
+11,22,0,295,180,6,8,34,3,0,0,1,0,0,0
+10,23,Construcción,295,210,50,12,40,3,0,0,-1,0,0,0
+12,24,48,540,180,10,8,0,3,0,0,-1,0,0,0
+11,25,0,610,180,6,8,34,3,0,0,1,0,0,0
+10,26,Pedido de equipos,610,210,50,12,40,3,0,0,-1,0,0,0
+11,27,0,850,180,6,8,34,3,0,0,1,0,0,0
+10,28,Compra de equipos,850,210,50,12,40,3,0,0,-1,0,0,0
+12,29,48,1180,180,10,8,0,3,0,0,-1,0,0,0
+11,30,0,1090,180,6,8,34,3,0,0,1,0,0,0
+10,31,Retiro de equipos,1090,210,50,12,40,3,0,0,-1,0,0,0
+12,32,48,1250,280,10,8,0,3,0,0,-1,0,0,0
+11,33,0,1340,280,6,8,34,3,0,0,1,0,0,0
+10,34,Contratación de laboratoristas,1340,310,50,12,40,3,0,0,-1,0,0,0
+12,35,48,1630,280,10,8,0,3,0,0,-1,0,0,0
+11,36,0,1540,280,6,8,34,3,0,0,1,0,0,0
+10,37,Egreso de laboratoristas,1540,310,50,12,40,3,0,0,-1,0,0,0
+12,38,48,40,660,10,8,0,3,0,0,-1,0,0,0
+11,39,0,140,660,6,8,34,3,0,0,1,0,0,0
+10,40,Contratación comercial,140,690,50,12,40,3,0,0,-1,0,0,0
+12,41,48,460,660,10,8,0,3,0,0,-1,0,0,0
+11,42,0,360,660,6,8,34,3,0,0,1,0,0,0
+10,43,Egreso comercial,360,690,50,12,40,3,0,0,-1,0,0,0
+12,44,48,520,720,10,8,0,3,0,0,-1,0,0,0
+11,45,0,610,720,6,8,34,3,0,0,1,0,0,0
+10,46,Alta de derivantes,610,750,50,12,40,3,0,0,-1,0,0,0
+12,47,48,920,720,10,8,0,3,0,0,-1,0,0,0
+11,48,0,830,720,6,8,34,3,0,0,1,0,0,0
+10,49,Baja de derivantes,830,750,50,12,40,3,0,0,-1,0,0,0
+12,50,48,520,960,10,8,0,3,0,0,-1,0,0,0
+11,51,0,610,960,6,8,34,3,0,0,1,0,0,0
+10,52,Nuevos convenios,610,990,50,12,40,3,0,0,-1,0,0,0
+12,53,48,920,960,10,8,0,3,0,0,-1,0,0,0
+11,54,0,830,960,6,8,34,3,0,0,1,0,0,0
+10,55,Bajas de convenios,830,990,50,12,40,3,0,0,-1,0,0,0
+12,56,48,1070,720,10,8,0,3,0,0,-1,0,0,0
+11,57,0,1180,720,6,8,34,3,0,0,1,0,0,0
+10,58,Derivaciones,1180,750,50,12,40,3,0,0,-1,0,0,0
+12,59,48,1300,940,10,8,0,3,0,0,-1,0,0,0
+11,60,0,1300,830,6,8,33,3,0,0,4,0,0,0
+10,61,Retorno de pacientes,1360,830,50,12,40,3,0,0,-1,0,0,0
+12,62,48,1540,720,10,8,0,3,0,0,-1,0,0,0
+11,63,0,1420,720,6,8,34,3,0,0,1,0,0,0
+10,64,Pacientes atendidos,1420,750,50,12,40,3,0,0,-1,0,0,0
+12,65,48,1300,530,10,8,0,3,0,0,-1,0,0,0
+11,66,0,1300,620,6,8,33,3,0,0,4,0,0,0
+10,67,Pacientes a otros centros,1360,620,50,12,40,3,0,0,-1,0,0,0
+12,68,48,80,1200,10,8,0,3,0,0,-1,0,0,0
+11,69,0,190,1200,6,8,34,3,0,0,1,0,0,0
+10,70,Incorporación de prácticas,190,1230,50,12,40,3,0,0,-1,0,0,0
+12,71,48,790,1200,10,8,0,3,0,0,-1,0,0,0
+11,72,0,890,1200,6,8,34,3,0,0,1,0,0,0
+10,73,Cambio de prestigio,890,1230,50,12,40,3,0,0,-1,0,0,0
+12,74,48,1280,1200,10,8,0,3,0,0,-1,0,0,0
+11,75,0,1390,1200,6,8,34,3,0,0,1,0,0,0
+10,76,Ingresos,1390,1230,50,12,40,3,0,0,-1,0,0,0
+12,77,48,1720,1200,10,8,0,3,0,0,-1,0,0,0
+11,78,0,1610,1200,6,8,34,3,0,0,1,0,0,0
+10,79,Egresos,1610,1230,50,12,40,3,0,0,-1,0,0,0
+10,80,Tiempo de obra,295,90,50,12,8,3,0,0,0,0,0,0
+10,81,Tiempo de decisión de obra,60,290,50,12,8,3,0,0,0,0,0,0
+10,82,m2 por equipo,330,330,50,12,8,3,0,0,0,0,0,0
+10,83,Espacio libre para equipos,560,320,50,12,8,3,0,0,0,0,0,0
+10,84,Tiempo de entrega de equipos,850,80,50,12,8,3,0,0,0,0,0,0
+10,85,Tiempo de decisión de compra,560,80,50,12,8,3,0,0,0,0,0,0
+10,86,Vida útil de equipos,1140,90,50,12,8,3,0,0,0,0,0,0
+10,87,Estudios por equipo por mes,820,420,50,12,8,3,0,0,0,0,0,0
+10,88,Laboratoristas requeridos,1300,380,50,12,8,3,0,0,0,0,0,0
+10,89,Laboratoristas por equipo,1180,330,50,12,8,3,0,0,0,0,0,0
+10,90,Tiempo de contratación,1380,170,50,12,8,3,0,0,0,0,0,0
+10,91,Permanencia media de laboratoristas,1650,190,50,12,8,3,0,0,0,0,0,0
+10,92,Estudios por laboratorista por mes,1560,400,50,12,8,3,0,0,0,0,0,0
+10,93,Equipos requeridos,480,440,50,12,8,3,0,0,0,0,0,0
+10,94,Déficit global,720,330,50,12,8,3,0,0,0,0,0,0
+10,95,Atención deseada,1000,470,50,12,8,3,0,0,0,0,0,0
+10,96,Capacidad de atención,1560,560,50,12,8,3,0,0,0,0,0,0
+10,97,Personal comercial deseado,150,570,50,12,8,3,0,0,0,0,0,0
+10,98,Permanencia media comercial,420,570,50,12,8,3,0,0,0,0,0,0
+10,99,Visitas a médicos,250,770,50,12,8,3,0,0,0,0,0,0
+10,100,Visitas por comercial por mes,110,830,50,12,8,3,0,0,0,0,0,0
+10,101,Efecto de la visita,520,830,50,12,8,3,0,0,0,0,0,0
+10,102,Médicos del mercado,730,840,50,12,8,3,0,0,0,0,0,0
+10,103,Duración media de la relación,940,640,50,12,8,3,0,0,0,0,0,0
+10,104,Convenios nuevos por mes,520,1050,50,12,8,3,0,0,0,0,0,0
+10,105,Duración media de convenio,930,1050,50,12,8,3,0,0,0,0,0,0
+10,106,Derivaciones por médico,1060,630,50,12,8,3,0,0,0,0,0,0
+10,107,Derivaciones por convenio,1090,960,50,12,8,3,0,0,0,0,0,0
+10,108,Fracción que vuelve,1170,960,50,12,8,3,0,0,0,0,0,0
+10,109,Tiempo hasta próximo estudio,1440,980,50,12,8,3,0,0,0,0,0,0
+10,110,Fracción normal a otros centros,1170,540,50,12,8,3,0,0,0,0,0,0
+10,111,Demora de turno,1580,840,50,12,8,3,0,0,0,0,0,0
+10,112,Demora normal de turno,1000,560,50,12,8,3,0,0,0,0,0,0
+10,113,Tiempo mínimo de turno,1640,660,50,12,8,3,0,0,0,0,0,0
+10,114,Prácticas nuevas por mes,190,1290,50,12,8,3,0,0,0,0,0,0
+10,115,Prácticas de referencia,420,1290,50,12,8,3,0,0,0,0,0,0
+10,116,Atractivo del centro,640,1300,50,12,8,3,0,0,0,0,0,0
+10,117,Multiplicador de demanda,1000,780,50,12,8,3,0,0,0,0,0,0
+10,118,Aumento de demanda,900,860,50,12,8,3,0,0,0,0,0,0
+10,119,Mes del aumento,1000,900,50,12,8,3,0,0,0,0,0,0
+10,120,Tiempo de formación del prestigio,900,1290,50,12,8,3,0,0,0,0,0,0
+10,121,Precio promedio por estudio,1290,1100,50,12,8,3,0,0,0,0,0,0
+10,122,Salarios,1690,1090,50,12,8,3,0,0,0,0,0,0
+10,123,Salario laboratorista,1830,1020,50,12,8,3,0,0,0,0,0,0
+10,124,Salario comercial,1870,1110,50,12,8,3,0,0,0,0,0,0
+10,125,Costos fijos,1690,1300,50,12,8,3,0,0,0,0,0,0
+10,126,Precio por equipo,1560,1300,50,12,8,3,0,0,0,0,0,0
+10,127,Costo por m2,1830,1280,50,12,8,3,0,0,0,0,0,0
+1,128,20,19,100,0,0,22,0,0,0,-1--1--1,,1|(20,180)|
+1,129,20,7,4,0,0,22,0,0,0,-1--1--1,,1|(170,180)|
+1,130,22,7,100,0,0,22,0,0,0,-1--1--1,,1|(170,180)|
+1,131,22,8,4,0,0,22,0,0,0,-1--1--1,,1|(420,180)|
+1,132,25,24,100,0,0,22,0,0,0,-1--1--1,,1|(540,180)|
+1,133,25,9,4,0,0,22,0,0,0,-1--1--1,,1|(720,180)|
+1,134,27,9,100,0,0,22,0,0,0,-1--1--1,,1|(720,180)|
+1,135,27,10,4,0,0,22,0,0,0,-1--1--1,,1|(980,180)|
+1,136,30,10,100,0,0,22,0,0,0,-1--1--1,,1|(980,180)|
+1,137,30,29,4,0,0,22,0,0,0,-1--1--1,,1|(1180,180)|
+1,138,33,32,100,0,0,22,0,0,0,-1--1--1,,1|(1250,280)|
+1,139,33,11,4,0,0,22,0,0,0,-1--1--1,,1|(1440,280)|
+1,140,36,11,100,0,0,22,0,0,0,-1--1--1,,1|(1440,280)|
+1,141,36,35,4,0,0,22,0,0,0,-1--1--1,,1|(1630,280)|
+1,142,39,38,100,0,0,22,0,0,0,-1--1--1,,1|(40,660)|
+1,143,39,12,4,0,0,22,0,0,0,-1--1--1,,1|(250,660)|
+1,144,42,12,100,0,0,22,0,0,0,-1--1--1,,1|(250,660)|
+1,145,42,41,4,0,0,22,0,0,0,-1--1--1,,1|(460,660)|
+1,146,45,44,100,0,0,22,0,0,0,-1--1--1,,1|(520,720)|
+1,147,45,13,4,0,0,22,0,0,0,-1--1--1,,1|(720,720)|
+1,148,48,13,100,0,0,22,0,0,0,-1--1--1,,1|(720,720)|
+1,149,48,47,4,0,0,22,0,0,0,-1--1--1,,1|(920,720)|
+1,150,51,50,100,0,0,22,0,0,0,-1--1--1,,1|(520,960)|
+1,151,51,14,4,0,0,22,0,0,0,-1--1--1,,1|(720,960)|
+1,152,54,14,100,0,0,22,0,0,0,-1--1--1,,1|(720,960)|
+1,153,54,53,4,0,0,22,0,0,0,-1--1--1,,1|(920,960)|
+1,154,57,56,100,0,0,22,0,0,0,-1--1--1,,1|(1070,720)|
+1,155,57,15,4,0,0,22,0,0,0,-1--1--1,,1|(1300,720)|
+1,156,60,59,100,0,0,22,0,0,0,-1--1--1,,1|(1300,940)|
+1,157,60,15,4,0,0,22,0,0,0,-1--1--1,,1|(1300,720)|
+1,158,63,15,100,0,0,22,0,0,0,-1--1--1,,1|(1300,720)|
+1,159,63,62,4,0,0,22,0,0,0,-1--1--1,,1|(1540,720)|
+1,160,66,15,100,0,0,22,0,0,0,-1--1--1,,1|(1300,720)|
+1,161,66,65,4,0,0,22,0,0,0,-1--1--1,,1|(1300,530)|
+1,162,69,68,100,0,0,22,0,0,0,-1--1--1,,1|(80,1200)|
+1,163,69,16,4,0,0,22,0,0,0,-1--1--1,,1|(300,1200)|
+1,164,72,71,100,0,0,22,0,0,0,-1--1--1,,1|(790,1200)|
+1,165,72,17,4,0,0,22,0,0,0,-1--1--1,,1|(1000,1200)|
+1,166,75,74,100,0,0,22,0,0,0,-1--1--1,,1|(1280,1200)|
+1,167,75,18,4,0,0,22,0,0,0,-1--1--1,,1|(1500,1200)|
+1,168,78,18,100,0,0,22,0,0,0,-1--1--1,,1|(1500,1200)|
+1,169,78,77,4,0,0,22,0,0,0,-1--1--1,,1|(1720,1200)|
+1,170,31,26,0,0,0,0,0,64,0,-1--1--1,,1|(850,210)|
+1,171,85,26,0,0,0,0,0,64,0,-1--1--1,,1|(585,145)|
+1,172,83,26,0,0,0,0,0,64,0,-1--1--1,,1|(585,265)|
+1,173,94,26,0,0,0,0,0,64,0,-1--1--1,,1|(665,270)|
+1,174,26,28,0,0,0,0,0,64,0,-1--1--1,,1|(730,210)|
+1,175,84,28,0,0,0,0,0,64,0,-1--1--1,,1|(850,145)|
+1,176,10,31,0,0,0,0,0,64,0,-1--1--1,,1|(1035,195)|
+1,177,86,31,0,0,0,0,0,64,0,-1--1--1,,1|(1115,150)|
+10,178,Equipos,35,177,50,12,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|12||128-128-128
+1,179,178,21,0,0,0,0,0,64,0,-1--1--1,,1|(57,193)|
+1,180,8,21,0,0,0,0,0,64,0,-1--1--1,,1|(250,195)|
+1,181,7,21,0,0,0,0,0,64,0,-1--1--1,,1|(125,195)|
+1,182,81,21,0,0,0,0,0,64,0,-1--1--1,,1|(70,250)|
+1,183,82,21,0,0,0,0,0,64,0,-1--1--1,,1|(205,270)|
+1,184,93,21,0,0,0,0,0,64,0,-1--1--1,,1|(280,325)|
+1,185,21,23,0,0,0,0,0,64,0,-1--1--1,,1|(187,210)|
+1,186,80,23,0,0,0,0,0,64,0,-1--1--1,,1|(295,150)|
+1,187,11,34,0,0,0,0,0,64,0,-1--1--1,,1|(1390,295)|
+1,188,37,34,0,0,0,0,0,64,0,-1--1--1,,1|(1440,310)|
+1,189,88,34,0,0,0,0,0,64,0,-1--1--1,,1|(1320,345)|
+1,190,90,34,0,0,0,0,0,64,0,-1--1--1,,1|(1360,240)|
+1,191,11,37,0,0,0,0,0,64,0,-1--1--1,,1|(1490,295)|
+1,192,91,37,0,0,0,0,0,64,0,-1--1--1,,1|(1595,250)|
+1,193,12,40,0,0,0,0,0,64,0,-1--1--1,,1|(195,675)|
+1,194,43,40,0,0,0,0,0,64,0,-1--1--1,,1|(250,690)|
+10,195,Tiempo de contratación,95,657,50,12,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|12||128-128-128
+1,196,195,40,0,0,0,0,0,64,0,-1--1--1,,1|(117,673)|
+1,197,97,40,0,0,0,0,0,64,0,-1--1--1,,1|(145,630)|
+1,198,12,43,0,0,0,0,0,64,0,-1--1--1,,1|(305,675)|
+1,199,98,43,0,0,0,0,0,64,0,-1--1--1,,1|(390,630)|
+1,200,13,46,0,0,0,0,0,64,0,-1--1--1,,1|(665,735)|
+10,201,Prestigio,565,717,50,12,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|12||128-128-128
+1,202,201,46,0,0,0,0,0,64,0,-1--1--1,,1|(587,733)|
+1,203,99,46,0,0,0,0,0,64,0,-1--1--1,,1|(430,760)|
+1,204,101,46,0,0,0,0,0,64,0,-1--1--1,,1|(565,790)|
+1,205,102,46,0,0,0,0,0,64,0,-1--1--1,,1|(670,795)|
+1,206,13,49,0,0,0,0,0,64,0,-1--1--1,,1|(775,735)|
+1,207,103,49,0,0,0,0,0,64,0,-1--1--1,,1|(885,695)|
+1,208,104,52,0,0,0,0,0,64,0,-1--1--1,,1|(565,1020)|
+1,209,14,55,0,0,0,0,0,64,0,-1--1--1,,1|(775,975)|
+1,210,105,55,0,0,0,0,0,64,0,-1--1--1,,1|(880,1020)|
+1,211,13,58,0,0,0,0,0,64,0,-1--1--1,,1|(950,735)|
+1,212,14,58,0,0,0,0,0,64,0,-1--1--1,,1|(950,855)|
+1,213,17,58,0,0,0,0,0,64,0,-1--1--1,,1|(1090,975)|
+1,214,106,58,0,0,0,0,0,64,0,-1--1--1,,1|(1120,690)|
+1,215,107,58,0,0,0,0,0,64,0,-1--1--1,,1|(1135,855)|
+1,216,117,58,0,0,0,0,0,64,0,-1--1--1,,1|(1090,765)|
+1,217,15,64,0,0,0,0,0,64,0,-1--1--1,,1|(1360,735)|
+1,218,96,64,0,0,0,0,0,64,0,-1--1--1,,1|(1490,655)|
+1,219,113,64,0,0,0,0,0,64,0,-1--1--1,,1|(1530,705)|
+1,220,15,67,0,0,0,0,0,64,0,-1--1--1,,1|(1300,685)|
+10,221,Prestigio,1255,617,50,12,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|12||128-128-128
+1,222,221,67,0,0,0,0,0,64,0,-1--1--1,,1|(1277,633)|
+1,223,110,67,0,0,0,0,0,64,0,-1--1--1,,1|(1235,595)|
+1,224,111,67,0,0,0,0,0,64,0,-1--1--1,,1|(1440,745)|
+1,225,112,67,0,0,0,0,0,64,0,-1--1--1,,1|(1150,605)|
+1,226,64,61,0,0,0,0,0,64,0,-1--1--1,,1|(1360,805)|
+1,227,108,61,0,0,0,0,0,64,0,-1--1--1,,1|(1235,910)|
+1,228,109,61,0,0,0,0,0,64,0,-1--1--1,,1|(1370,920)|
+1,229,114,70,0,0,0,0,0,64,0,-1--1--1,,1|(190,1260)|
+1,230,17,73,0,0,0,0,0,64,0,-1--1--1,,1|(945,1215)|
+1,231,116,73,0,0,0,0,0,64,0,-1--1--1,,1|(765,1265)|
+1,232,120,73,0,0,0,0,0,64,0,-1--1--1,,1|(895,1260)|
+1,233,64,76,0,0,0,0,0,64,0,-1--1--1,,1|(1405,990)|
+1,234,121,76,0,0,0,0,0,64,0,-1--1--1,,1|(1340,1165)|
+10,235,Compra de equipos,1597,1188,50,12,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|12||128-128-128
+1,236,235,79,0,0,0,0,0,64,0,-1--1--1,,1|(1603,1209)|
+10,237,Construcción,1654,1262,50,12,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|12||128-128-128
+1,238,237,79,0,0,0,0,0,64,0,-1--1--1,,1|(1632,1246)|
+1,239,122,79,0,0,0,0,0,64,0,-1--1--1,,1|(1650,1160)|
+1,240,125,79,0,0,0,0,0,64,0,-1--1--1,,1|(1650,1265)|
+1,241,126,79,0,0,0,0,0,64,0,-1--1--1,,1|(1585,1265)|
+1,242,127,79,0,0,0,0,0,64,0,-1--1--1,,1|(1720,1255)|
+1,243,10,83,0,0,0,0,0,64,0,-1--1--1,,1|(770,250)|
+1,244,9,83,0,0,0,0,0,64,0,-1--1--1,,1|(640,250)|
+1,245,8,83,0,0,0,0,0,64,0,-1--1--1,,1|(490,250)|
+1,246,82,83,0,0,0,0,0,64,0,-1--1--1,,1|(445,325)|
+1,247,10,88,0,0,0,0,0,64,0,-1--1--1,,1|(1140,280)|
+1,248,11,88,0,0,0,0,0,64,0,-1--1--1,,1|(1370,330)|
+1,249,89,88,0,0,0,0,0,64,0,-1--1--1,,1|(1240,355)|
+10,250,Equipos,1515,527,50,12,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|12||128-128-128
+1,251,250,96,0,0,0,0,0,64,0,-1--1--1,,1|(1537,543)|
+1,252,11,96,0,0,0,0,0,64,0,-1--1--1,,1|(1500,420)|
+10,253,Estudios por equipo por mes,1604,592,50,12,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|12||128-128-128
+1,254,253,96,0,0,0,0,0,64,0,-1--1--1,,1|(1582,576)|
+1,255,92,96,0,0,0,0,0,64,0,-1--1--1,,1|(1560,480)|
+1,256,15,95,0,0,0,0,0,64,0,-1--1--1,,1|(1150,595)|
+1,257,112,95,0,0,0,0,0,64,0,-1--1--1,,1|(1000,515)|
+1,258,10,94,0,0,0,0,0,64,0,-1--1--1,,1|(850,255)|
+1,259,9,94,0,0,0,0,0,64,0,-1--1--1,,1|(720,255)|
+1,260,93,94,0,0,0,0,0,64,0,-1--1--1,,1|(600,385)|
+1,261,87,93,0,0,0,0,0,64,0,-1--1--1,,1|(650,430)|
+10,262,Atención deseada,435,407,50,12,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|12||128-128-128
+1,263,262,93,0,0,0,0,0,64,0,-1--1--1,,1|(457,423)|
+1,264,12,99,0,0,0,0,0,64,0,-1--1--1,,1|(250,715)|
+1,265,100,99,0,0,0,0,0,64,0,-1--1--1,,1|(180,800)|
+1,266,15,111,0,0,0,0,0,64,0,-1--1--1,,1|(1440,780)|
+1,267,64,111,0,0,0,0,0,64,0,-1--1--1,,1|(1500,795)|
+1,268,118,117,0,0,0,0,0,64,0,-1--1--1,,1|(950,820)|
+1,269,119,117,0,0,0,0,0,64,0,-1--1--1,,1|(1000,840)|
+1,270,16,116,0,0,0,0,0,64,0,-1--1--1,,1|(470,1250)|
+10,271,Demora de turno,595,1267,50,12,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|12||128-128-128
+1,272,271,116,0,0,0,0,0,64,0,-1--1--1,,1|(617,1283)|
+10,273,Demora normal de turno,684,1332,50,12,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|12||128-128-128
+1,274,273,116,0,0,0,0,0,64,0,-1--1--1,,1|(662,1316)|
+1,275,115,116,0,0,0,0,0,64,0,-1--1--1,,1|(530,1295)|
+10,276,Laboratoristas,1645,1057,50,12,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|12||128-128-128
+1,277,276,122,0,0,0,0,0,64,0,-1--1--1,,1|(1667,1073)|
+10,278,Personal comercial,1734,1122,50,12,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|12||128-128-128
+1,279,278,122,0,0,0,0,0,64,0,-1--1--1,,1|(1712,1106)|
+1,280,123,122,0,0,0,0,0,64,0,-1--1--1,,1|(1760,1055)|
+1,281,124,122,0,0,0,0,0,64,0,-1--1--1,,1|(1780,1100)|
+///---\\\
+:L<%^E!@
+5:Time
+19:100,0
+24:0
+25:0
+26:0
+23:0
+15:0,0,0,0,0,0
+27:0,
+34:0,
+42:0
+72:0
+73:0
+95:0
+96:0
+97:0
+77:0
+78:0
+102:1
+108:1
+93:0
+94:0
+92:0
+91:0
+90:0
+87:0
+75:
+43:
+103:8,8,8,3,8
+105:0,0,0,0,0,0,0,0,0,0
+104:Arial|12||30-41-59|51-65-85|-1--1--1|71-85-105|219-234-254|248-250-252

@@ -1,0 +1,979 @@
+{
+ "name": "diagnosim_base_v0",
+ "title": "DiagnoSim: modelo base v0",
+ "simulation": {
+  "initial_time": 0,
+  "final_time": 60,
+  "time_step": 0.125,
+  "time_unit": "Month"
+ },
+ "levels": [
+  {
+   "name": "Equipos",
+   "equation": "INTEG ( Compra de equipos - Retiro de equipos , 10 )",
+   "unit": "equipo",
+   "note": "Resonadores, tomógrafos, ecógrafos, RX (agregados)."
+  },
+  {
+   "name": "Equipos en camino",
+   "equation": "INTEG ( Pedido de equipos - Compra de equipos , 0.5 )",
+   "unit": "equipo",
+   "note": "Línea de suministro: pedidos aún no instalados."
+  },
+  {
+   "name": "Infraestructura edilicia",
+   "equation": "INTEG ( Construcción , 2000 )",
+   "unit": "m2",
+   "note": "Superficie para salas de equipos."
+  },
+  {
+   "name": "Obra en curso",
+   "equation": "INTEG ( Decisión de construir para ampliar - Construcción , 0 )",
+   "unit": "m2",
+   "note": "Línea de suministro: m2 en obra."
+  },
+  {
+   "name": "Laboratoristas",
+   "equation": "INTEG ( Contratación de laboratoristas - Egreso de laboratoristas , 40 )",
+   "unit": "técnico",
+   "note": "Técnicos que operan los equipos."
+  },
+  {
+   "name": "Personal comercial",
+   "equation": "INTEG ( Contratación comercial - Egreso comercial , 5 )",
+   "unit": "persona",
+   "note": ""
+  },
+  {
+   "name": "Médicos derivantes",
+   "equation": "INTEG ( Alta de derivantes - Baja de derivantes , 530 )",
+   "unit": "médico",
+   "note": ""
+  },
+  {
+   "name": "Obras sociales",
+   "equation": "INTEG ( Nuevos convenios - Bajas de convenios , 30 )",
+   "unit": "convenio",
+   "note": "OBS: fuente de derivaciones."
+  },
+  {
+   "name": "Pacientes potenciales",
+   "equation": "INTEG ( Derivaciones + Retorno de pacientes - Pacientes atendidos - Pacientes a otros centros , 3000 )",
+   "unit": "paciente",
+   "note": "Pacientes que quieren hacerse un estudio con nosotros (esperando turno)."
+  },
+  {
+   "name": "Prácticas ofrecidas",
+   "equation": "INTEG ( Incorporación de prácticas , 8 )",
+   "unit": "práctica",
+   "note": "PROVISORIO: cartera de tipos de estudio."
+  },
+  {
+   "name": "Prestigio",
+   "equation": "INTEG ( Cambio de prestigio , 1 )",
+   "unit": "Dmnl",
+   "note": "Percepción acumulada; 1 = normal."
+  },
+  {
+   "name": "Caja",
+   "equation": "INTEG ( Ingresos - Egresos , 500000000 )",
+   "unit": "$",
+   "note": ""
+  }
+ ],
+ "flows": [
+  {
+   "name": "Pedido de equipos",
+   "equation": "Retiro de equipos + MIN ( Déficit global , Espacio libre para equipos ) / Tiempo de decisión de compra",
+   "unit": "equipo/Month",
+   "source": null,
+   "target": "Equipos en camino",
+   "note": "Reposición + cierre del déficit, limitado por el espacio disponible."
+  },
+  {
+   "name": "Compra de equipos",
+   "equation": "DELAY3 ( Pedido de equipos , Tiempo de entrega de equipos )",
+   "unit": "equipo/Month",
+   "source": "Equipos en camino",
+   "target": "Equipos",
+   "note": "Instalación de equipos."
+  },
+  {
+   "name": "Retiro de equipos",
+   "equation": "Equipos / Vida útil de equipos",
+   "unit": "equipo/Month",
+   "source": "Equipos",
+   "target": null,
+   "note": ""
+  },
+  {
+   "name": "Decisión de construir para ampliar",
+   "equation": "MAX ( 0 , Equipos requeridos * m2 por equipo - Infraestructura edilicia - Obra en curso ) / Tiempo de decisión de obra",
+   "unit": "m2/Month",
+   "source": null,
+   "target": "Obra en curso",
+   "note": ""
+  },
+  {
+   "name": "Construcción",
+   "equation": "DELAY3 ( Decisión de construir para ampliar , Tiempo de obra )",
+   "unit": "m2/Month",
+   "source": "Obra en curso",
+   "target": "Infraestructura edilicia",
+   "note": ""
+  },
+  {
+   "name": "Contratación de laboratoristas",
+   "equation": "MAX ( 0 , Egreso de laboratoristas + ( Laboratoristas requeridos - Laboratoristas ) / Tiempo de contratación )",
+   "unit": "técnico/Month",
+   "source": null,
+   "target": "Laboratoristas",
+   "note": ""
+  },
+  {
+   "name": "Egreso de laboratoristas",
+   "equation": "Laboratoristas / Permanencia media de laboratoristas",
+   "unit": "técnico/Month",
+   "source": "Laboratoristas",
+   "target": null,
+   "note": ""
+  },
+  {
+   "name": "Contratación comercial",
+   "equation": "Egreso comercial + ( Personal comercial deseado - Personal comercial ) / Tiempo de contratación",
+   "unit": "persona/Month",
+   "source": null,
+   "target": "Personal comercial",
+   "note": ""
+  },
+  {
+   "name": "Egreso comercial",
+   "equation": "Personal comercial / Permanencia media comercial",
+   "unit": "persona/Month",
+   "source": "Personal comercial",
+   "target": null,
+   "note": ""
+  },
+  {
+   "name": "Alta de derivantes",
+   "equation": "Visitas a médicos * Efecto de la visita * Prestigio * ( Médicos del mercado - Médicos derivantes ) / Médicos del mercado",
+   "unit": "médico/Month",
+   "source": null,
+   "target": "Médicos derivantes",
+   "note": ""
+  },
+  {
+   "name": "Baja de derivantes",
+   "equation": "Médicos derivantes / Duración media de la relación",
+   "unit": "médico/Month",
+   "source": "Médicos derivantes",
+   "target": null,
+   "note": ""
+  },
+  {
+   "name": "Nuevos convenios",
+   "equation": "Convenios nuevos por mes",
+   "unit": "convenio/Month",
+   "source": null,
+   "target": "Obras sociales",
+   "note": ""
+  },
+  {
+   "name": "Bajas de convenios",
+   "equation": "Obras sociales / Duración media de convenio",
+   "unit": "convenio/Month",
+   "source": "Obras sociales",
+   "target": null,
+   "note": ""
+  },
+  {
+   "name": "Derivaciones",
+   "equation": "Multiplicador de demanda * Prestigio * ( Médicos derivantes * Derivaciones por médico + Obras sociales * Derivaciones por convenio )",
+   "unit": "paciente/Month",
+   "source": null,
+   "target": "Pacientes potenciales",
+   "note": ""
+  },
+  {
+   "name": "Pacientes atendidos",
+   "equation": "MIN ( Capacidad de atención , Pacientes potenciales / Tiempo mínimo de turno )",
+   "unit": "paciente/Month",
+   "source": "Pacientes potenciales",
+   "target": null,
+   "note": ""
+  },
+  {
+   "name": "Pacientes a otros centros",
+   "equation": "Pacientes potenciales * Fracción normal a otros centros * ( Demora de turno / Demora normal de turno ) / Prestigio",
+   "unit": "paciente/Month",
+   "source": "Pacientes potenciales",
+   "target": null,
+   "note": ""
+  },
+  {
+   "name": "Retorno de pacientes",
+   "equation": "DELAY3 ( Pacientes atendidos * Fracción que vuelve , Tiempo hasta próximo estudio )",
+   "unit": "paciente/Month",
+   "source": null,
+   "target": "Pacientes potenciales",
+   "note": "Lazo del pizarrón: después del turno el paciente vuelve a ser potencial."
+  },
+  {
+   "name": "Incorporación de prácticas",
+   "equation": "Prácticas nuevas por mes",
+   "unit": "práctica/Month",
+   "source": null,
+   "target": "Prácticas ofrecidas",
+   "note": ""
+  },
+  {
+   "name": "Cambio de prestigio",
+   "equation": "( Atractivo del centro - Prestigio ) / Tiempo de formación del prestigio",
+   "unit": "1/Month",
+   "source": null,
+   "target": "Prestigio",
+   "note": ""
+  },
+  {
+   "name": "Ingresos",
+   "equation": "Pacientes atendidos * Precio promedio por estudio",
+   "unit": "$/Month",
+   "source": null,
+   "target": "Caja",
+   "note": ""
+  },
+  {
+   "name": "Egresos",
+   "equation": "Salarios + Costos fijos + Compra de equipos * Precio por equipo + Construcción * Costo por m2",
+   "unit": "$/Month",
+   "source": "Caja",
+   "target": null,
+   "note": ""
+  }
+ ],
+ "variables": [
+  {
+   "name": "Tiempo de entrega de equipos",
+   "equation": "6",
+   "unit": "Month",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Vida útil de equipos",
+   "equation": "120",
+   "unit": "Month",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Tiempo de decisión de compra",
+   "equation": "3",
+   "unit": "Month",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Estudios por equipo por mes",
+   "equation": "600",
+   "unit": "paciente/(equipo*Month)",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Tiempo de obra",
+   "equation": "18",
+   "unit": "Month",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Tiempo de decisión de obra",
+   "equation": "6",
+   "unit": "Month",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "m2 por equipo",
+   "equation": "150",
+   "unit": "m2/equipo",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Espacio libre para equipos",
+   "equation": "MAX ( 0 , Infraestructura edilicia / m2 por equipo - Equipos - Equipos en camino )",
+   "unit": "equipo",
+   "note": ""
+  },
+  {
+   "name": "Laboratoristas requeridos",
+   "equation": "Equipos * Laboratoristas por equipo",
+   "unit": "técnico",
+   "note": ""
+  },
+  {
+   "name": "Laboratoristas por equipo",
+   "equation": "4",
+   "unit": "técnico/equipo",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Tiempo de contratación",
+   "equation": "3",
+   "unit": "Month",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Permanencia media de laboratoristas",
+   "equation": "48",
+   "unit": "Month",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Estudios por laboratorista por mes",
+   "equation": "160",
+   "unit": "paciente/(técnico*Month)",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Capacidad de atención",
+   "equation": "MIN ( Equipos * Estudios por equipo por mes , Laboratoristas * Estudios por laboratorista por mes )",
+   "unit": "paciente/Month",
+   "note": "El recurso más escaso manda."
+  },
+  {
+   "name": "Atención deseada",
+   "equation": "Pacientes potenciales / Demora normal de turno",
+   "unit": "paciente/Month",
+   "note": ""
+  },
+  {
+   "name": "Déficit global",
+   "equation": "MAX ( 0 , Equipos requeridos - Equipos - Equipos en camino )",
+   "unit": "equipo",
+   "note": "Equipos que faltan para atender la demanda deseada."
+  },
+  {
+   "name": "Equipos requeridos",
+   "equation": "Atención deseada / Estudios por equipo por mes",
+   "unit": "equipo",
+   "note": ""
+  },
+  {
+   "name": "Personal comercial deseado",
+   "equation": "5",
+   "unit": "persona",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Permanencia media comercial",
+   "equation": "36",
+   "unit": "Month",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Visitas a médicos",
+   "equation": "Personal comercial * Visitas por comercial por mes",
+   "unit": "visita/Month",
+   "note": ""
+  },
+  {
+   "name": "Visitas por comercial por mes",
+   "equation": "80",
+   "unit": "visita/(persona*Month)",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Efecto de la visita",
+   "equation": "0.05",
+   "unit": "médico/visita",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Médicos del mercado",
+   "equation": "2000",
+   "unit": "médico",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Duración media de la relación",
+   "equation": "36",
+   "unit": "Month",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Convenios nuevos por mes",
+   "equation": "0.5",
+   "unit": "convenio/Month",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Duración media de convenio",
+   "equation": "60",
+   "unit": "Month",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Derivaciones por médico",
+   "equation": "6",
+   "unit": "paciente/(médico*Month)",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Derivaciones por convenio",
+   "equation": "44",
+   "unit": "paciente/(convenio*Month)",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Fracción que vuelve",
+   "equation": "0.3",
+   "unit": "Dmnl",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Tiempo hasta próximo estudio",
+   "equation": "12",
+   "unit": "Month",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Tiempo mínimo de turno",
+   "equation": "0.25",
+   "unit": "Month",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Fracción normal a otros centros",
+   "equation": "0.1",
+   "unit": "1/Month",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Demora de turno",
+   "equation": "ZIDZ ( Pacientes potenciales , Pacientes atendidos )",
+   "unit": "Month",
+   "note": ""
+  },
+  {
+   "name": "Demora normal de turno",
+   "equation": "0.5",
+   "unit": "Month",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Multiplicador de demanda",
+   "equation": "1 + STEP ( Aumento de demanda , Mes del aumento )",
+   "unit": "Dmnl",
+   "note": "Entrada de prueba: escalón de demanda (0 = sin shock)."
+  },
+  {
+   "name": "Aumento de demanda",
+   "equation": "0",
+   "unit": "Dmnl",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Mes del aumento",
+   "equation": "6",
+   "unit": "Month",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Prácticas nuevas por mes",
+   "equation": "0",
+   "unit": "práctica/Month",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Prácticas de referencia",
+   "equation": "8",
+   "unit": "práctica",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Atractivo del centro",
+   "equation": "MIN ( 1.5 , Demora normal de turno / MAX ( 0.01 , Demora de turno ) ) * ( Prácticas ofrecidas / Prácticas de referencia ) ^ 0.3",
+   "unit": "Dmnl",
+   "note": ""
+  },
+  {
+   "name": "Tiempo de formación del prestigio",
+   "equation": "12",
+   "unit": "Month",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Salarios",
+   "equation": "Laboratoristas * Salario laboratorista + Personal comercial * Salario comercial",
+   "unit": "$/Month",
+   "note": ""
+  },
+  {
+   "name": "Precio promedio por estudio",
+   "equation": "60000",
+   "unit": "$/paciente",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Salario laboratorista",
+   "equation": "2500000",
+   "unit": "$/(técnico*Month)",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Salario comercial",
+   "equation": "2000000",
+   "unit": "$/(persona*Month)",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Costos fijos",
+   "equation": "150000000",
+   "unit": "$/Month",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Precio por equipo",
+   "equation": "900000000",
+   "unit": "$/equipo",
+   "kind": "constant",
+   "note": ""
+  },
+  {
+   "name": "Costo por m2",
+   "equation": "2000000",
+   "unit": "$/m2",
+   "kind": "constant",
+   "note": ""
+  }
+ ],
+ "links": [
+  {
+   "source": "Retiro de equipos",
+   "target": "Pedido de equipos"
+  },
+  {
+   "source": "Tiempo de decisión de compra",
+   "target": "Pedido de equipos"
+  },
+  {
+   "source": "Espacio libre para equipos",
+   "target": "Pedido de equipos"
+  },
+  {
+   "source": "Déficit global",
+   "target": "Pedido de equipos"
+  },
+  {
+   "source": "Pedido de equipos",
+   "target": "Compra de equipos"
+  },
+  {
+   "source": "Tiempo de entrega de equipos",
+   "target": "Compra de equipos"
+  },
+  {
+   "source": "Equipos",
+   "target": "Retiro de equipos"
+  },
+  {
+   "source": "Vida útil de equipos",
+   "target": "Retiro de equipos"
+  },
+  {
+   "source": "Equipos",
+   "target": "Decisión de construir para ampliar"
+  },
+  {
+   "source": "Infraestructura edilicia",
+   "target": "Decisión de construir para ampliar"
+  },
+  {
+   "source": "Obra en curso",
+   "target": "Decisión de construir para ampliar"
+  },
+  {
+   "source": "Tiempo de decisión de obra",
+   "target": "Decisión de construir para ampliar"
+  },
+  {
+   "source": "m2 por equipo",
+   "target": "Decisión de construir para ampliar"
+  },
+  {
+   "source": "Equipos requeridos",
+   "target": "Decisión de construir para ampliar"
+  },
+  {
+   "source": "Decisión de construir para ampliar",
+   "target": "Construcción"
+  },
+  {
+   "source": "Tiempo de obra",
+   "target": "Construcción"
+  },
+  {
+   "source": "Laboratoristas",
+   "target": "Contratación de laboratoristas"
+  },
+  {
+   "source": "Egreso de laboratoristas",
+   "target": "Contratación de laboratoristas"
+  },
+  {
+   "source": "Laboratoristas requeridos",
+   "target": "Contratación de laboratoristas"
+  },
+  {
+   "source": "Tiempo de contratación",
+   "target": "Contratación de laboratoristas"
+  },
+  {
+   "source": "Laboratoristas",
+   "target": "Egreso de laboratoristas"
+  },
+  {
+   "source": "Permanencia media de laboratoristas",
+   "target": "Egreso de laboratoristas"
+  },
+  {
+   "source": "Personal comercial",
+   "target": "Contratación comercial"
+  },
+  {
+   "source": "Egreso comercial",
+   "target": "Contratación comercial"
+  },
+  {
+   "source": "Tiempo de contratación",
+   "target": "Contratación comercial"
+  },
+  {
+   "source": "Personal comercial deseado",
+   "target": "Contratación comercial"
+  },
+  {
+   "source": "Personal comercial",
+   "target": "Egreso comercial"
+  },
+  {
+   "source": "Permanencia media comercial",
+   "target": "Egreso comercial"
+  },
+  {
+   "source": "Médicos derivantes",
+   "target": "Alta de derivantes"
+  },
+  {
+   "source": "Prestigio",
+   "target": "Alta de derivantes"
+  },
+  {
+   "source": "Visitas a médicos",
+   "target": "Alta de derivantes"
+  },
+  {
+   "source": "Efecto de la visita",
+   "target": "Alta de derivantes"
+  },
+  {
+   "source": "Médicos del mercado",
+   "target": "Alta de derivantes"
+  },
+  {
+   "source": "Médicos derivantes",
+   "target": "Baja de derivantes"
+  },
+  {
+   "source": "Duración media de la relación",
+   "target": "Baja de derivantes"
+  },
+  {
+   "source": "Convenios nuevos por mes",
+   "target": "Nuevos convenios"
+  },
+  {
+   "source": "Obras sociales",
+   "target": "Bajas de convenios"
+  },
+  {
+   "source": "Duración media de convenio",
+   "target": "Bajas de convenios"
+  },
+  {
+   "source": "Médicos derivantes",
+   "target": "Derivaciones"
+  },
+  {
+   "source": "Obras sociales",
+   "target": "Derivaciones"
+  },
+  {
+   "source": "Prestigio",
+   "target": "Derivaciones"
+  },
+  {
+   "source": "Derivaciones por médico",
+   "target": "Derivaciones"
+  },
+  {
+   "source": "Derivaciones por convenio",
+   "target": "Derivaciones"
+  },
+  {
+   "source": "Multiplicador de demanda",
+   "target": "Derivaciones"
+  },
+  {
+   "source": "Pacientes potenciales",
+   "target": "Pacientes atendidos"
+  },
+  {
+   "source": "Capacidad de atención",
+   "target": "Pacientes atendidos"
+  },
+  {
+   "source": "Tiempo mínimo de turno",
+   "target": "Pacientes atendidos"
+  },
+  {
+   "source": "Pacientes potenciales",
+   "target": "Pacientes a otros centros"
+  },
+  {
+   "source": "Prestigio",
+   "target": "Pacientes a otros centros"
+  },
+  {
+   "source": "Fracción normal a otros centros",
+   "target": "Pacientes a otros centros"
+  },
+  {
+   "source": "Demora de turno",
+   "target": "Pacientes a otros centros"
+  },
+  {
+   "source": "Demora normal de turno",
+   "target": "Pacientes a otros centros"
+  },
+  {
+   "source": "Pacientes atendidos",
+   "target": "Retorno de pacientes"
+  },
+  {
+   "source": "Fracción que vuelve",
+   "target": "Retorno de pacientes"
+  },
+  {
+   "source": "Tiempo hasta próximo estudio",
+   "target": "Retorno de pacientes"
+  },
+  {
+   "source": "Prácticas nuevas por mes",
+   "target": "Incorporación de prácticas"
+  },
+  {
+   "source": "Prestigio",
+   "target": "Cambio de prestigio"
+  },
+  {
+   "source": "Atractivo del centro",
+   "target": "Cambio de prestigio"
+  },
+  {
+   "source": "Tiempo de formación del prestigio",
+   "target": "Cambio de prestigio"
+  },
+  {
+   "source": "Pacientes atendidos",
+   "target": "Ingresos"
+  },
+  {
+   "source": "Precio promedio por estudio",
+   "target": "Ingresos"
+  },
+  {
+   "source": "Compra de equipos",
+   "target": "Egresos"
+  },
+  {
+   "source": "Construcción",
+   "target": "Egresos"
+  },
+  {
+   "source": "Salarios",
+   "target": "Egresos"
+  },
+  {
+   "source": "Costos fijos",
+   "target": "Egresos"
+  },
+  {
+   "source": "Precio por equipo",
+   "target": "Egresos"
+  },
+  {
+   "source": "Costo por m2",
+   "target": "Egresos"
+  },
+  {
+   "source": "Equipos",
+   "target": "Espacio libre para equipos"
+  },
+  {
+   "source": "Equipos en camino",
+   "target": "Espacio libre para equipos"
+  },
+  {
+   "source": "Infraestructura edilicia",
+   "target": "Espacio libre para equipos"
+  },
+  {
+   "source": "m2 por equipo",
+   "target": "Espacio libre para equipos"
+  },
+  {
+   "source": "Equipos",
+   "target": "Laboratoristas requeridos"
+  },
+  {
+   "source": "Laboratoristas",
+   "target": "Laboratoristas requeridos"
+  },
+  {
+   "source": "Laboratoristas por equipo",
+   "target": "Laboratoristas requeridos"
+  },
+  {
+   "source": "Equipos",
+   "target": "Capacidad de atención"
+  },
+  {
+   "source": "Laboratoristas",
+   "target": "Capacidad de atención"
+  },
+  {
+   "source": "Estudios por equipo por mes",
+   "target": "Capacidad de atención"
+  },
+  {
+   "source": "Estudios por laboratorista por mes",
+   "target": "Capacidad de atención"
+  },
+  {
+   "source": "Pacientes potenciales",
+   "target": "Atención deseada"
+  },
+  {
+   "source": "Demora normal de turno",
+   "target": "Atención deseada"
+  },
+  {
+   "source": "Equipos",
+   "target": "Déficit global"
+  },
+  {
+   "source": "Equipos en camino",
+   "target": "Déficit global"
+  },
+  {
+   "source": "Equipos requeridos",
+   "target": "Déficit global"
+  },
+  {
+   "source": "Estudios por equipo por mes",
+   "target": "Equipos requeridos"
+  },
+  {
+   "source": "Atención deseada",
+   "target": "Equipos requeridos"
+  },
+  {
+   "source": "Personal comercial",
+   "target": "Visitas a médicos"
+  },
+  {
+   "source": "Visitas por comercial por mes",
+   "target": "Visitas a médicos"
+  },
+  {
+   "source": "Pacientes potenciales",
+   "target": "Demora de turno"
+  },
+  {
+   "source": "Pacientes atendidos",
+   "target": "Demora de turno"
+  },
+  {
+   "source": "Aumento de demanda",
+   "target": "Multiplicador de demanda"
+  },
+  {
+   "source": "Mes del aumento",
+   "target": "Multiplicador de demanda"
+  },
+  {
+   "source": "Prácticas ofrecidas",
+   "target": "Atractivo del centro"
+  },
+  {
+   "source": "Demora de turno",
+   "target": "Atractivo del centro"
+  },
+  {
+   "source": "Demora normal de turno",
+   "target": "Atractivo del centro"
+  },
+  {
+   "source": "Prácticas de referencia",
+   "target": "Atractivo del centro"
+  },
+  {
+   "source": "Laboratoristas",
+   "target": "Salarios"
+  },
+  {
+   "source": "Personal comercial",
+   "target": "Salarios"
+  },
+  {
+   "source": "Salario laboratorista",
+   "target": "Salarios"
+  },
+  {
+   "source": "Salario comercial",
+   "target": "Salarios"
+  }
+ ]
+}
