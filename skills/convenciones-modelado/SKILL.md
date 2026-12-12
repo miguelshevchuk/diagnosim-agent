@@ -25,3 +25,8 @@ En el `.mdl`, una sombra es un registro de sketch `10,<id>,<Nombre>,x,y,w,h,8,2,
 ## 3. Vista de trabajo
 - Todo el modelo se dibuja en **View 1**. Si el `.mdl` tiene más vistas, los objetos nuevos se insertan al final de la sección `*View 1` (antes de `*View 2`), nunca al final del archivo.
 - Cada vista numera sus objetos por separado: un objeto de una vista no puede apuntar a ids de otra.
+
+## 4. Alcance de cada cambio
+- Agregar **solo** lo que el equipo pidió. Si hace falta una dependencia, un stock o una variable extra, se **propone y se consulta** antes de dibujarla.
+- Las dependencias que se agregan se dibujan siempre con su flecha en el diagrama y la ecuación lista exactamente esas causas.
+- Antes de entregar un `.mdl`, verificar que haya un solo encabezado `Sketch information` / `V300` y que todos los objetos nuevos estén dentro de `*View 1`.
