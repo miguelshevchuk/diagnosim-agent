@@ -30,3 +30,4 @@ En el `.mdl`, una sombra es un registro de sketch `10,<id>,<Nombre>,x,y,w,h,8,2,
 - Agregar **solo** lo que el equipo pidió. Si hace falta una dependencia, un stock o una variable extra, se **propone y se consulta** antes de dibujarla.
 - Las dependencias que se agregan se dibujan siempre con su flecha en el diagrama y la ecuación lista exactamente esas causas.
 - Antes de entregar un `.mdl`, verificar que haya un solo encabezado `Sketch information` / `V300` y que todos los objetos nuevos estén dentro de `*View 1`.
+- **No cargar ecuaciones** (ni valores, ni unidades) hasta que el equipo lo pida. Solo se mantiene la lista `A FUNCTION OF(...)` que Vensim escribe al dibujar las flechas, para que coincida con el diagrama.
